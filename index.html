@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Survivor-Erungenschaften Tracker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            margin: 0;
+            padding: 10px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        .tracker-container {
+            padding: 10px;
+            border: 2px solid #444;
+            border-radius: 5px;
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+
+        .tracker-list {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tracker-item {
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: rgba(255, 0, 0, 0.1);
+            padding: 5px;
+            border-radius: 5px;
+        }
+
+        .tracker-item input[type="checkbox"] {
+            margin-right: 10px;
+        }
+
+        .remove-button {
+            background-color: #d9534f;
+            color: white;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .remove-button:hover {
+            background-color: #c9302c;
+        }
+
+        .add-button {
+            background-color: #444;
+            padding: 10px 20px;
+            font-size: 1rem;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            width: 100%;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        .add-button:hover {
+            background-color: #666;
+        }
+
+        .tracker-item span {
+            flex-grow: 1;
+        }
+    </style>
+</head>
+<body>
+    <h1>Dead by Daylight - Survivor-Erungenschaften</h1>
+    <div class="tracker-container">
+        <div class="tracker-list" id="trackerList">
+            <!-- Hier erscheinen die hinzugefügten Herausforderungen -->
+        </div>
+        <input type="text" id="newAchievement" placeholder="Neue Erungenschaft hinzufügen" />
+        <button class="add-button" onclick="addAchievement()">Erungenschaft hinzufügen</button>
+    </div>
+
+    <script>
+        // Initialisierung der gespeicherten Errungenschaften
+        let achievements = JSON.parse(localStorage.getItem("achievements")) || [];
+
+        // Beim Laden der Seite die gespeicherten Daten anzeigen
+        window.onload = function() {
+            updateAchievementList();
+        };
+
+        // Die Liste der Herausforderungen im HTML aktualisieren
+        function updateAchievementList() {
+            const trackerList = document.getElementById("trackerList");
+            trackerList.innerHTML = ""; // Liste zurücksetzen
+
+            achievements.forEach(achievement => {
+                const achievementItem = document.createElement("div");
+                achievementItem.classList.add("tracker-item");
+                achievementItem.innerHTML = `
+                    <input type="checkbox" ${achievement.completed ? 'checked' : ''} onclick="toggleAchievement('${achievement.name}')">
+                    <span>${achievement.name}</span>
+                    <button class="remove-button" onclick="removeAchievement('${achievement.name}')">Entfernen</button>
+                `;
+                trackerList.appendChild(achievementItem);
+            });
+        }
+
+        // Eine neue Errungenschaft hinzufügen
+        function addAchievement() {
+            const newAchievementName = document.getElementById("newAchievement").value.trim();
+            if (newAchievementName && !achievements.some(achievement => achievement.name === newAchievementName)) {
+                const newAchievement = {
+                    name: newAchievementName,
+                    completed: false
+                };
+                achievements.push(newAchievement);
+                document.getElementById("newAchievement").value = ""; // Eingabefeld leeren
+                updateAchievementList();
+                saveData();
+            }
+        }
+
+        // Eine Errungenschaft als erledigt markieren oder wieder rückgängig machen
+        function toggleAchievement(name) {
+            const achievement = achievements.find(a => a.name === name);
+            achievement.completed = !achievement.completed;
+            updateAchievementList();
+            saveData();
+        }
+
+        // Eine Errungenschaft entfernen
+        function removeAchievement(name) {
+            achievements = achievements.filter(a => a.name !== name);
+            updateAchievementList();
+            saveData();
+        }
+
+        // Die aktuellen Daten im localStorage speichern
+        function saveData() {
+            localStorage.setItem("achievements", JSON.stringify(achievements));
+        }
+    </script>
+</body>
+</html>
